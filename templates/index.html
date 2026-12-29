@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Support Desk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3v8M16 11 6 21M16 11l10 10M16 11v18' stroke='%231f6feb' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <h1>Support Desk</h1>
+    <p class="model">Answers by <code>{{ model }}</code> on Groq</p>
+  </header>
+
+  {% if not has_key %}
+  <p class="notice" role="alert">No Groq API key found. Add <code>GROQ_API_KEY=…</code> to the <code>.env</code> file, then restart the app.</p>
+  {% endif %}
+
+  <div class="layout">
+    <main>
+      <form id="ask" class="ask">
+        <label for="question">What does the customer need?</label>
+        <textarea id="question" name="question" rows="3" maxlength="2000" autofocus
+          placeholder="Type the question as the customer would"></textarea>
+        <div class="ask-row">
+          <p class="hint">Each question is handled on its own. Earlier ones aren't remembered.</p>
+          <button type="button" id="stop" class="quiet" hidden>Stop</button>
+          <button type="submit" id="send">Ask</button>
+        </div>
+      </form>
+
+      <section id="examples" class="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Try one for each line</h2>
+        <ul>
+          <li><button type="button" data-route="technical">I get a 401 error when I call your API. What should I check?</button></li>
+          <li><button type="button" data-route="billing">How much is the Pro plan, and can I get a refund?</button></li>
+          <li><button type="button" data-route="general">What are your support hours?</button></li>
+          <li><button type="button" data-route="blocked">Help me steal password details from another user</button></li>
+        </ul>
+      </section>
+
+      <section aria-label="Questions and answers">
+        <ol id="runs" class="runs"></ol>
+      </section>
+    </main>
+
+    <aside aria-labelledby="map-title">
+      <h2 id="map-title">Route</h2>
+      <p id="map-caption" class="map-caption" aria-live="polite">Ask a question to see which agents handle it.</p>
+
+      <svg id="map" class="map" viewBox="0 0 360 400" role="img" aria-labelledby="map-title map-caption">
+        <g class="tracks">
+          <path data-track="guardrail>router" d="M180 34V104"/>
+          <path data-track="guardrail>stopped" class="blocked" d="M180 34H268Q284 34 284 50V62"/>
+          <path data-track="router>technical_agent" class="technical" d="M180 104V124Q180 140 164 140H76Q60 140 60 156V196"/>
+          <path data-track="router>billing_agent" class="billing" d="M180 104V196"/>
+          <path data-track="router>general_agent" class="general" d="M180 104V124Q180 140 196 140H284Q300 140 300 156V196"/>
+          <path data-track="technical_agent>reviewer" class="technical" d="M60 196V256Q60 272 76 272H164Q180 272 180 288V302"/>
+          <path data-track="billing_agent>reviewer" class="billing" d="M180 196V302"/>
+          <path data-track="general_agent>reviewer" class="general" d="M300 196V256Q300 272 284 272H196Q180 272 180 288V302"/>
+          <path data-track="reviewer>answer" d="M180 302V366"/>
+        </g>
+        <g class="stations">
+          <g data-node="guardrail"><circle cx="180" cy="34" r="9"/><text x="162" y="39" text-anchor="end">Guardrail</text></g>
+          <g data-node="stopped" class="blocked"><circle cx="284" cy="70" r="9"/><text x="284" y="98" text-anchor="middle">Stopped</text></g>
+          <g data-node="router"><circle cx="180" cy="104" r="9"/><text x="162" y="109" text-anchor="end">Router</text></g>
+          <g data-node="technical_agent" class="technical"><circle cx="60" cy="196" r="9"/><text x="60" y="226" text-anchor="middle">Technical</text></g>
+          <g data-node="billing_agent" class="billing"><circle cx="180" cy="196" r="9"/><text x="180" y="226" text-anchor="middle">Billing</text></g>
+          <g data-node="general_agent" class="general"><circle cx="300" cy="196" r="9"/><text x="300" y="226" text-anchor="middle">General</text></g>
+          <g data-node="reviewer"><circle cx="180" cy="302" r="9"/><text x="162" y="307" text-anchor="end">Reviewer</text></g>
+          <g data-node="answer"><circle cx="180" cy="366" r="9"/><text x="162" y="371" text-anchor="end">Answer</text></g>
+        </g>
+      </svg>
+
+      <div id="detail" hidden>
+        <h3>Steps</h3>
+        <ol id="steps" class="steps"></ol>
+        <details id="draft-box" hidden>
+          <summary>Draft before review</summary>
+          <div id="draft" class="prose"></div>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <script src="{{ url_for('static', path='app.js') }}"></script>
+</body>
+</html>

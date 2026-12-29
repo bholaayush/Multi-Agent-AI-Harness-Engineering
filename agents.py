@@ -13,7 +13,7 @@ def get_llm():
         api_key = os.getenv("GROQ_API_KEY")
     )
 
-def techincal_agent(question: str) -> str:
+def technical_agent(question: str) -> str:
     llm = get_llm()
     prompt = f"""
 You are a technical support Agent.
@@ -32,7 +32,7 @@ Return only the helpful answer, do not include any other text.
     return llm.invoke(prompt).content
 
 
-def billing_agent(queston: str) -> str:
+def billing_agent(question: str) -> str:
     llm = get_llm()
     prompt = f"""
 You are a Billing Support Agent.
